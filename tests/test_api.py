@@ -22,3 +22,19 @@ def test_readyz_fails_closed_when_db_unavailable(monkeypatch):
         response = client.get("/readyz")
 
     assert response.status_code == 503
+
+def test_list_tasks_filters_by_done_status():
+    with TestClient(app) as client:
+        client.post(
+            "/tasks",
+            json={"title": "unfinished task", "done": False},
+        )
+        client.post(
+            "/tasks",
+            json={"title": "completed task", "done": True},
+        )
+
+        response = client.get("/tasks?done=true")
+
+    assert response.status_code == 200
+    assert all(task["done"] is True for task in response.json())
