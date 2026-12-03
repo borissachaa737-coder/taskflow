@@ -1,0 +1,49 @@
+name: Semantic Release
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Calculate and publish version
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Calculate next version
+        id: version
+        run: |
+          VERSION=$(python scripts/next_version.py)
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "Next version: $VERSION"
+
+      - name: Publish release tag
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          LATEST=$(git describe --tags --abbrev=0)
+
+          if [ "$VERSION" = "$LATEST" ]; then
+            echo "No new release required."
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git tag -a "$VERSION" -m "Release $VERSION"
+            git push origin "$VERSION"
+            echo "Published $VERSION"
+          fi
