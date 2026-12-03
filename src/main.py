@@ -113,7 +113,7 @@ def list_tasks(done: bool | None = Query(default=None)):
         sql += " WHERE done = %s"
         params = (done,)
 
-    sql += " ORDER BY id DESC"
+    sql += " ORDER BY invalid_column"
 
     with cursor() as cur:
         cur.execute(sql, params)
