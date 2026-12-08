@@ -6,7 +6,6 @@ from contextlib import contextmanager
 
 from fastapi import FastAPI, HTTPException, Query
 from pydantic import BaseModel
-import psycopg2
 from psycopg2.pool import SimpleConnectionPool
 
 
@@ -60,11 +59,7 @@ def startup() -> None:
                     "done BOOLEAN NOT NULL DEFAULT false)"
                 )
 
-            log.info(
-                json.dumps(
-                    {"event": "db_connected", "attempt": attempt}
-                )
-            )
+            log.info(json.dumps({"event": "db_connected", "attempt": attempt}))
             return
 
         except Exception as exc:
@@ -77,7 +72,7 @@ def startup() -> None:
                     }
                 )
             )
-            time.sleep(min(2 ** attempt, 10))
+            time.sleep(min(2**attempt, 10))
 
     raise RuntimeError("database unreachable after 10 attempts")
 
@@ -117,18 +112,14 @@ def list_tasks(done: bool | None = Query(default=None)):
 
     with cursor() as cur:
         cur.execute(sql, params)
-        return [
-            {"id": r[0], "title": r[1], "done": r[2]}
-            for r in cur.fetchall()
-        ]
+        return [{"id": r[0], "title": r[1], "done": r[2]} for r in cur.fetchall()]
 
 
 @app.post("/tasks", status_code=201)
 def create_task(task: Task):
     with cursor() as cur:
         cur.execute(
-            "INSERT INTO tasks (title, done) VALUES (%s, %s) "
-            "RETURNING id",
+            "INSERT INTO tasks (title, done) VALUES (%s, %s) " "RETURNING id",
             (task.title, task.done),
         )
 

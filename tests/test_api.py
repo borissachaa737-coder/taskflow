@@ -23,6 +23,7 @@ def test_readyz_fails_closed_when_db_unavailable(monkeypatch):
 
     assert response.status_code == 503
 
+
 def test_list_tasks_filters_by_done_status():
     with TestClient(app) as client:
         client.post(
